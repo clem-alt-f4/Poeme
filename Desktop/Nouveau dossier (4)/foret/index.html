@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>foret</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        body {
+            background-image: url('Sans titre (1).png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            width: 100%;
+            padding: 18px 12px;
+            box-sizing: border-box;
+            text-align: center;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+        }
+
+        .site-title {
+            margin: 0;
+            font-size: clamp(26px, 5vw, 42px);
+            font-weight: 800;
+            background: linear-gradient(90deg, #ff69b4, #c00ada, #0066cc);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: transparent;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 500px;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .title {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+
+        .declaration {
+            color: #0066cc;
+            font-size: 40px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .star-img {
+            width: 50px;
+            height: 50px;
+            opacity: 1;
+        }
+
+        .heart-img {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+        }
+
+        .choubidou-text,
+        .bonne-nuit-text {
+            margin: 8px 0;
+        }
+
+        .btn-bisous {
+            border: 0;
+            border-radius: 999px;
+            background-color: #ff69b4;
+            color: #fff;
+            padding: 12px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-bisous:hover {
+            transform: scale(1.05);
+            background-color: #c00ada;
+        }
+
+        .catalogue {
+            display: none;
+            position: fixed;
+            inset: 50% auto auto 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2000;
+            width: min(620px, calc(100vw - 32px));
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.97);
+            border: 2px solid #ff69b4;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+            padding: 18px;
+            box-sizing: border-box;
+        }
+
+        .catalogue.visible {
+            display: block;
+        }
+
+        .catalogue-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .catalogue-header h2 {
+            margin: 0;
+            color: #c00ada;
+            font-size: 24px;
+        }
+
+        .btn-fermer {
+            border: 0;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            background: #ff69b4;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .catalogue-liste {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .catalogue-item {
+            display: grid;
+            grid-template-columns: 95px 1fr;
+            align-items: center;
+            gap: 14px;
+            padding: 10px;
+            border-radius: 12px;
+            background: #fff4fa;
+        }
+
+        .catalogue-item img {
+            width: 95px;
+            height: 95px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #fff;
+        }
+
+        .catalogue-item h3 {
+            margin: 0 0 5px;
+            color: #0066cc;
+        }
+
+        .catalogue-item p {
+            margin: 0;
+            color: #444;
+            line-height: 1.35;
+            text-align: left;
+        }
+
+        @media (max-width: 480px) {
+            .catalogue-item {
+                grid-template-columns: 75px 1fr;
+            }
+
+            .catalogue-item img {
+                width: 75px;
+                height: 75px;
+            }
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: #ffffff;
+            width: 100vw;
+        }
+
+        .entete {
+            top: 0;
+            font-size: 24px;
+            font-weight: bold;
+            color: #000000;
+            background-color: #ff69b4;
+            padding: 15px 0;
+            width: 100vw;
+            text-align: center;
+            display: flex;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .entete:hover {
+            background-color: #ff1493;
+            transition: background-color 1s ease;
+
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <img src="love.png" alt="Cœur" class="star-img">
+
+        <h1 class="site-title">Ta forêt enchantée</h1>
+        <img src="love.png" alt="Cœur" class="star-img">
+
+    </header>
+
+    <div class="page">
+        <div class="container">
+            <div class="autre">
+                <button class="btn-bisous" type="button" aria-controls="catalogue" aria-expanded="false">Catalogue</button>
+            </div>
+
+        </div>
+    </div>
+
+    <section class="catalogue" id="catalogue" aria-label="Catalogue" aria-hidden="true">
+        <div class="catalogue-header">
+            <h2>Petit catalogue</h2>
+            <button class="btn-fermer" type="button" aria-label="Fermer le catalogue">&times;</button>
+        </div>
+        <div class="catalogue-liste">
+            <article class="catalogue-item">
+                <img src="arbre.png" alt="Arbre">
+                <div>
+                    <h3>ARBRE ORANGE </h3>
+                    <p>Vieux arbre qui perd ses cheuveux mais trql ca va pas durer</p>
+                </div>
+            </article>
+            <article class="catalogue-item">
+                <img src="champi.png" alt="Champignon">
+                <div>
+                    <h3>Amanite tue mouche</h3>
+                    <p> NON COMMESTIBLE a part si tu veux voir le concert de micheal jackson en feat avec jhonny</p>
+                </div>
+            </article>
+            <article class="catalogue-item">
+                <img src="champi2.png" alt="Deuxième champignon">
+                <div>
+                    <h3>coulmel</h3>
+                    <p>COMMESTIBLE:super bon en soupe ou en gratin ou roti ou en salade ou au barbecue ou avec des epices fin voila t'as capté c'est bon commestible je vais pas te detailler les recettes c'est pas un livre de cuisine non plus</p>
+                </div>
+            </article>
+            <article class="catalogue-item">
+                <img src="escar.png" alt="Escargot">
+                <div>
+                    <h3>Escargot</h3>
+                    <p>Petit escargot perdu il est la entre deux averses tu peut l'appeler comme tu veux il a pas encore de nom je crois en tout cas je te conseil pas de le manger lui</p>
+                </div>
+            </article>
+            <article class="catalogue-item">
+                <img src="love.png" alt="Cœur">
+                <div>
+                    <h3>CHOUBIDOU</h3>
+                    <p>Gros coeur plein d'amour et de reconfort quand ca va pas</p>
+                </div>
+
+            </article>
+            <p>Les sanglots longs
+                Des violons
+                De l’automne
+                Blessent mon coeur
+                D’une langueur
+                Monotone.
+            </p>
+
+            <p> Tout suffocant
+                Et blême, quand
+                Sonne l’heure,
+                Je me souviens
+                Des jours anciens
+                Et je pleure</p>
+
+            <p> Et je m’en vais
+                Au vent mauvais
+                Qui m’emporte
+                Deçà, delà,
+                Pareil à la
+                Feuille morte.Paul Verlaine, Poèmes saturniens</p>
+        </div>
+    </section>
+
+    <script>
+        const boutonCatalogue = document.querySelector('.btn-bisous');
+        const catalogue = document.getElementById('catalogue');
+        const boutonFermer = document.querySelector('.btn-fermer');
+
+        function afficherCatalogue(afficher) {
+            catalogue.classList.toggle('visible', afficher);
+            catalogue.setAttribute('aria-hidden', String(!afficher));
+            boutonCatalogue.setAttribute('aria-expanded', String(afficher));
+        }
+
+        boutonCatalogue.addEventListener('click', () => {
+            afficherCatalogue(!catalogue.classList.contains('visible'));
+        });
+
+        boutonFermer.addEventListener('click', () => afficherCatalogue(false));
+
+        document.addEventListener('keydown', (evenement) => {
+            if (evenement.key === 'Escape') {
+                afficherCatalogue(false);
+            }
+        });
+    </script>
+
+</body>
+
+</html>

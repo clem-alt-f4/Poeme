@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>foret</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-image: url("Sans titre (3).png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        body.scene-entered {
+            background-image: url("Sans titre (4).png");
+        }
+
+        #new-scene {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: url("Sans titre (4).png") center / cover no-repeat fixed;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 750ms ease;
+        }
+
+        body.scene-entered #new-scene {
+            opacity: 1;
+        }
+
+        body.scene-entered> :not(#new-scene):not(#turntable-control):not(#turntable-status):not(#painting-controls) {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 700ms ease, visibility 700ms ease;
+        }
+
+        #turntable-control {
+            position: fixed;
+            z-index: 60;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            cursor: pointer;
+            transform: translate(-50%, -50%) scale(1);
+            transition: transform 320ms ease, filter 320ms ease, opacity 500ms ease, visibility 500ms ease;
+            filter: drop-shadow(0 0 0 rgba(255, 215, 100, 0));
+        }
+
+        #turntable-control img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+
+        #turntable-control:hover,
+        #turntable-control:focus-visible {
+            transform: translate(-50%, -50%) scale(1.08);
+            filter: drop-shadow(0 0 12px rgba(255, 220, 120, 0.95));
+            outline: none;
+        }
+
+        #turntable-control:active {
+            transform: translate(-50%, -50%) scale(0.96);
+        }
+
+        body.scene-entered #turntable-control {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition-delay: 450ms;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        #painting-controls {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 500ms ease, visibility 500ms ease;
+        }
+
+        body.scene-entered #painting-controls {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition-delay: 450ms;
+        }
+
+        .painting-slot {
+            position: fixed;
+            display: grid;
+            place-items: center;
+            box-sizing: border-box;
+            overflow: hidden;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: filter 180ms ease, transform 180ms ease;
+        }
+
+        .painting-slot:hover,
+        .painting-slot:focus-visible {
+            filter: brightness(1.08);
+            transform: translate(-50%, -50%) scale(1.03);
+            outline: 2px solid #fff2bd;
+        }
+
+        .painting-slot img {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .painting-slot.has-image img {
+            display: block;
+        }
+
+        .painting-slot span {
+            color: #583719;
+            font: 600 14px Georgia, serif;
+            text-align: center;
+        }
+
+        .painting-slot.has-image span {
+            display: none;
+        }
+
+        .painting-file {
+            display: none;
+        }
+
+        #painting-status {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            margin: 0;
+            padding: 9px 16px;
+            border-radius: 20px;
+            background: rgba(70, 34, 15, 0.9);
+            color: #fff5c4;
+            font: 15px Georgia, serif;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        #painting-status:empty {
+            display: none;
+        }
+
+        #winter-effects {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .house-door {
+            position: fixed;
+            z-index: 30;
+            width: 142px;
+            height: 210px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            transform: translate(-50%, -50%) scale(1);
+            transform-origin: center bottom;
+            transition: transform 320ms ease, filter 320ms ease;
+            filter: drop-shadow(0 0 0 rgba(255, 215, 100, 0));
+        }
+
+        .house-door img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .house-door:hover,
+        .house-door:focus-visible {
+            transform: translate(-50%, -50%) scale(1.08);
+            filter: drop-shadow(0 0 12px rgba(255, 220, 120, 0.95));
+            outline: none;
+        }
+
+        .house-door:active,
+        .house-door.is-active {
+            transform: translate(-50%, -50%) scale(0.96);
+        }
+
+        .house-door.is-opening {
+            transform: translate(-50%, -50%) scale(1.18);
+            filter: brightness(1.2) drop-shadow(0 0 16px rgba(255, 220, 120, 0.95));
+        }
+
+        .door-message {
+            position: fixed;
+            z-index: 31;
+            transform: translate(-50%, -50%);
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(70, 34, 15, 0.88);
+            color: #fff5c4;
+            font-family: Georgia, serif;
+            font-size: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms ease, transform 220ms ease;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .door-message.is-visible {
+            opacity: 1;
+            transform: translate(-50%, -65%);
+        }
+
+        @media (max-width: 700px) {
+            .house-door {
+                width: 92px;
+                height: 136px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="new-scene" aria-hidden="true"></div>
+    <button id="turntable-control" type="button" aria-label="Lancer Last Christmas" aria-pressed="false">
+        <img src="tourne disque.png" alt="">
+    </button>
+    <audio id="turntable-audio" src="Wham! - Last Christmas (Official Video).mp3" preload="none"></audio>
+    <p id="turntable-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    <div id="painting-controls" aria-label="Tableaux muraux">
+        <button class="painting-slot" id="painting-left" type="button" aria-label="Choisir le tableau de gauche">
+            <img alt="">
+            <span>Choisir un tableau</span>
+        </button>
+        <input class="painting-file" id="painting-left-file" type="file" accept="image/*">
+        <button class="painting-slot" id="painting-right" type="button" aria-label="Choisir le tableau de droite">
+            <img alt="">
+            <span>Choisir un tableau</span>
+        </button>
+        <input class="painting-file" id="painting-right-file" type="file" accept="image/*">
+        <p id="painting-status" role="status" aria-live="polite"></p>
+    </div>
+    <canvas id="winter-effects" aria-hidden="true"></canvas>
+    <button class="house-door" type="button" aria-label="Ouvrir la porte de la maison">
+        <img src="portes (1).png" alt="Porte de la maison">
+    </button>
+    <div class="door-message" role="status" aria-live="polite">Joyeux Noel !</div>
+
+    <script>
+        const CLOUD_NAME = "gewd2eft";
+        const UPLOAD_PRESET = "noelchezlamif";
+        const paintingStatus = document.getElementById('painting-status');
+        const paintingStoragePrefix = 'noel-painting-';
+        const paintings = [
+            { buttonId: 'painting-left', inputId: 'painting-left-file', x: 1205, y: 416, width: 150, height: 216 },
+            { buttonId: 'painting-right', inputId: 'painting-right-file', x: 1719, y: 513, width: 216, height: 270 }
+        ];
+
+        function positionPaintings() {
+            const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+            const offsetX = (window.innerWidth - 1920 * scale) / 2;
+            const offsetY = (window.innerHeight - 1080 * scale) / 2;
+
+            for (const painting of paintings) {
+                const button = document.getElementById(painting.buttonId);
+                button.style.left = (offsetX + painting.x * scale) + 'px';
+                button.style.top = (offsetY + painting.y * scale) + 'px';
+                button.style.width = (painting.width * scale) + 'px';
+                button.style.height = (painting.height * scale) + 'px';
+            }
+        }
+
+        for (const painting of paintings) {
+            const button = document.getElementById(painting.buttonId);
+            const fileInput = document.getElementById(painting.inputId);
+            const preview = button.querySelector('img');
+
+            try {
+                const savedUrl = localStorage.getItem(paintingStoragePrefix + painting.buttonId);
+                if (savedUrl) {
+                    preview.src = savedUrl;
+                    preview.alt = 'Tableau choisi';
+                    button.classList.add('has-image');
+                }
+            } catch (error) {
+                paintingStatus.textContent = "Le navigateur n'a pas permis de restaurer les tableaux.";
+                console.error(error);
+            }
+
+            button.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', async () => {
+                const file = fileInput.files[0];
+                if (!file) return;
+
+                button.disabled = true;
+
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', UPLOAD_PRESET);
+
+                try {
+                    const response = await fetch(
+                        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+                        { method: 'POST', body: formData }
+                    );
+                    const data = await response.json();
+
+                    if (!response.ok || typeof data.secure_url !== 'string') {
+                        throw new Error(data.error?.message || "Erreur lors de l'envoi du tableau.");
+                    }
+
+                    preview.src = data.secure_url;
+                    preview.alt = file.name;
+                    button.classList.add('has-image');
+                    try {
+                        localStorage.setItem(paintingStoragePrefix + painting.buttonId, data.secure_url);
+                        paintingStatus.textContent = '';
+                    } catch (error) {
+                        paintingStatus.textContent = "Le tableau est en ligne, mais le navigateur n'a pas pu le mémoriser.";
+                        console.error(error);
+                    }
+                } catch (error) {
+                    paintingStatus.textContent = "Erreur : " + (error instanceof Error ? error.message : String(error));
+                    console.error(error);
+                } finally {
+                    button.disabled = false;
+                    fileInput.value = '';
+                }
+            });
+        }
+
+        window.addEventListener('resize', positionPaintings);
+        positionPaintings();
+    </script>
+
+    <script>
+        const boutonCatalogue = document.querySelector('.btn-bisous');
+        const catalogue = document.getElementById('catalogue');
+        const boutonFermer = document.querySelector('.btn-fermer');
+
+        function afficherCatalogue(afficher) {
+            if (catalogue) {
+                catalogue.classList.toggle('visible', afficher);
+                catalogue.setAttribute('aria-hidden', String(!afficher));
+            }
+            if (boutonCatalogue) {
+                boutonCatalogue.setAttribute('aria-expanded', String(afficher));
+            }
+        }
+
+        if (boutonCatalogue && catalogue) {
+            boutonCatalogue.addEventListener('click', () => {
+                afficherCatalogue(!catalogue.classList.contains('visible'));
+            });
+        }
+
+        if (boutonFermer) {
+            boutonFermer.addEventListener('click', () => afficherCatalogue(false));
+        }
+
+        document.addEventListener('keydown', (evenement) => {
+            if (evenement.key === 'Escape') {
+                afficherCatalogue(false);
+            }
+        });
+    </script>
+
+    <script>
+        const doorButton = document.querySelector('.house-door');
+        const doorMessage = document.querySelector('.door-message');
+
+        function placeHouseDoor() {
+            if (!doorButton || !doorMessage) return;
+
+            const imageWidth = 1920;
+            const imageHeight = 1080;
+            const scale = Math.max(
+                window.innerWidth / imageWidth,
+                window.innerHeight / imageHeight
+            );
+            const renderedWidth = imageWidth * scale;
+            const renderedHeight = imageHeight * scale;
+            const offsetX = (window.innerWidth - renderedWidth) / 2;
+            const offsetY = (window.innerHeight - renderedHeight) / 2;
+
+            const doorX = offsetX + (934 / imageWidth) * renderedWidth;
+            const doorY = offsetY + (810 / imageHeight) * renderedHeight;
+            doorButton.style.left = doorX + 'px';
+            doorButton.style.top = doorY + 'px';
+            doorMessage.style.left = doorX + 'px';
+            doorMessage.style.top = (doorY - doorButton.offsetHeight * 0.72) + 'px';
+        }
+
+        if (doorButton && doorMessage) {
+            doorButton.addEventListener('click', () => {
+                doorButton.disabled = true;
+                doorButton.classList.add('is-opening');
+
+                const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280;
+                window.setTimeout(() => {
+                    document.body.classList.add('scene-entered');
+                }, delay);
+            });
+        }
+
+        window.addEventListener('resize', placeHouseDoor);
+        placeHouseDoor();
+    </script>
+
+    <script>
+        const turntableButton = document.getElementById('turntable-control');
+        const turntableAudio = document.getElementById('turntable-audio');
+        const turntableStatus = document.getElementById('turntable-status');
+
+        function positionTurntable() {
+            const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+            const offsetX = (window.innerWidth - 1920 * scale) / 2;
+            const offsetY = (window.innerHeight - 1080 * scale) / 2;
+
+            turntableButton.style.left = (offsetX + 1220 * scale) + 'px';
+            turntableButton.style.top = (offsetY + 780 * scale) + 'px';
+            turntableButton.style.width = (180 * scale) + 'px';
+            turntableButton.style.height = (63 * scale) + 'px';
+        }
+
+        turntableButton.addEventListener('click', () => {
+            if (turntableAudio.paused) {
+                turntableAudio.play().catch((error) => {
+                    turntableStatus.textContent = "Impossible de lire la chanson.";
+                    console.error(error);
+                });
+            } else {
+                turntableAudio.pause();
+            }
+        });
+
+        turntableAudio.addEventListener('play', () => {
+            turntableButton.setAttribute('aria-label', 'Mettre Last Christmas en pause');
+            turntableButton.setAttribute('aria-pressed', 'true');
+            turntableStatus.textContent = 'Lecture de Last Christmas.';
+        });
+
+        turntableAudio.addEventListener('pause', () => {
+            turntableButton.setAttribute('aria-label', 'Lancer Last Christmas');
+            turntableButton.setAttribute('aria-pressed', 'false');
+            turntableStatus.textContent = 'Lecture en pause.';
+        });
+
+        turntableAudio.addEventListener('ended', () => {
+            turntableButton.setAttribute('aria-label', 'Lancer Last Christmas');
+            turntableButton.setAttribute('aria-pressed', 'false');
+            turntableStatus.textContent = 'La chanson est terminée.';
+        });
+
+        window.addEventListener('resize', positionTurntable);
+        positionTurntable();
+    </script>
+
+    <script>
+        const canvas = document.getElementById('winter-effects');
+        const ctx = canvas.getContext('2d');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let snowflakes = [];
+        let lights = [];
+        let smoke = [];
+
+        function resizeEffects() {
+            const ratio = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = window.innerWidth * ratio;
+            canvas.height = window.innerHeight * ratio;
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+            snowflakes = Array.from({ length: Math.min(160, Math.floor(window.innerWidth / 8)) }, () => ({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                radius: 1 + Math.random() * 2.8,
+                speed: 0.35 + Math.random() * 1.1,
+                drift: -0.35 + Math.random() * 0.7
+            }));
+
+            lights = Array.from({ length: Math.floor(window.innerWidth / 35) }, () => ({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                radius: 1 + Math.random() * 2.2,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.012 + Math.random() * 0.025
+            }));
+            smoke = [];
+        }
+
+        function getChimneyPoint() {
+            const imageWidth = 1920;
+            const imageHeight = 1080;
+            const scale = Math.max(window.innerWidth / imageWidth, window.innerHeight / imageHeight);
+            const renderedWidth = imageWidth * scale;
+            const renderedHeight = imageHeight * scale;
+            const offsetX = (window.innerWidth - renderedWidth) / 2;
+            const offsetY = (window.innerHeight - renderedHeight) / 2;
+
+            return {
+                x: offsetX + (832 / imageWidth) * renderedWidth,
+                y: offsetY + (348 / imageHeight) * renderedHeight
+            };
+        }
+
+        function createSmokeParticle() {
+            const chimney = getChimneyPoint();
+            const scale = Math.max(
+                window.innerWidth / 1920,
+                window.innerHeight / 1080
+            );
+
+            smoke.push({
+                x: chimney.x + (Math.random() - 0.5) * 6 * scale,
+                y: chimney.y,
+                radius: (8 + Math.random() * 7) * scale,
+                age: 0,
+                life: 160 + Math.random() * 80,
+                drift: -0.15 + Math.random() * 0.3,
+                sway: Math.random() * Math.PI * 2
+            });
+        }
+
+        function drawEffects(time) {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            for (const flake of snowflakes) {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (!reduceMotion) {
+                    flake.y += flake.speed;
+                    flake.x += flake.drift;
+                    if (flake.y > window.innerHeight + 5) {
+                        flake.y = -5;
+                        flake.x = Math.random() * window.innerWidth;
+                    }
+                    if (flake.x > window.innerWidth + 5) flake.x = -5;
+                    if (flake.x < -5) flake.x = window.innerWidth + 5;
+                }
+            }
+            ctx.restore();
+
+            for (const light of lights) {
+                const pulse = reduceMotion
+                    ? 0.6
+                    : 0.35 + (Math.sin(time * light.speed + light.phase) + 1) * 0.325;
+                ctx.save();
+                ctx.globalAlpha = pulse;
+                ctx.fillStyle = '#fff6b8';
+                ctx.shadowColor = '#ffd966';
+                ctx.shadowBlur = 10 + pulse * 12;
+                ctx.beginPath();
+                ctx.arc(light.x, light.y, light.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if (!reduceMotion && smoke.length < 45 && Math.random() < 0.08) {
+                createSmokeParticle();
+            }
+
+            for (let index = smoke.length - 1; index >= 0; index--) {
+                const particle = smoke[index];
+                particle.age++;
+                particle.y -= 0.55 + particle.age * 0.006;
+                particle.x += particle.drift + Math.sin(particle.age * 0.025 + particle.sway) * 0.18;
+
+                const progress = particle.age / particle.life;
+                const alpha = reduceMotion ? 0.08 : (1 - progress) * 0.28;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = '#dce1e5';
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.radius * (1 + progress * 1.8), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (particle.age >= particle.life) smoke.splice(index, 1);
+            }
+
+            if (!reduceMotion && !document.body.classList.contains('scene-entered')) {
+                requestAnimationFrame(drawEffects);
+            }
+        }
+
+        resizeEffects();
+        window.addEventListener('resize', resizeEffects);
+        drawEffects(0);
+    </script>
+
+</body>
+
+</html>
